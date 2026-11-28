@@ -1,0 +1,2 @@
+import { default as _d, monaco as _e0 } from "../../src/package.lil";
+export JsValue _n = JS.array(_d, _e0);

@@ -20,12 +20,15 @@ codecs = "raw"
 identifiers = true
 properties = true
 
+[policy.resources]
+logical_work = 2000000000
+
+[execution]
+jobs = 1
 
 [delivery]
 mode = "single"
 host_modules = "embed"
 entry_names = "index.mjs"
 [delivery.entries]
-index = "/home/azureuser/lilscript-rebuild-reports/2026-10-03-site-refresh/ports/monacolil/src/package.lil"
-[execution]
-jobs = 1
+index = "../../src/package.lil"
