@@ -246,6 +246,29 @@ function bindConversion() {
   }
 }
 
+function renderVerified() {
+  const verified = data.verified
+  if (!verified) return
+  document.querySelector("#verified-body").innerHTML = verified.layers
+    .map(
+      (row) => `
+    <tr>
+      <th scope="row">${row.id}</th>
+      <td>${row.check}</td>
+    </tr>`,
+    )
+    .join("")
+  document.querySelector("#drift-grid").innerHTML = verified.drifts
+    .map(
+      (row) => `
+    <article class="drift-card">
+      <strong>${row.title}</strong>
+      <p>${row.body}</p>
+    </article>`,
+    )
+    .join("")
+}
+
 function renderDemos() {
   const demoGrid = document.querySelector("#demo-grid")
   demoGrid.innerHTML = data.examples
@@ -359,6 +382,7 @@ function bindProgress() {
 
 renderHero()
 renderFolderCards()
+renderVerified()
 renderFolders()
 renderMinifiers()
 renderModules()

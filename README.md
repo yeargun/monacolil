@@ -2,30 +2,40 @@
 
 [monaco-editor 0.56.0](https://github.com/microsoft/monaco-editor), reimplemented in [LilScript](https://github.com/yeargun/lilscript) and published as a dependency-free editor runtime.
 
-This is **not** the official `monaco-editor` package. It is **not** 100% feature parity. Context menus, some contrib commands, view-zones, and GPU rendering still drift. The TypeScript language service is the official Microsoft worker.
+This is **not** the official `monaco-editor` package. It is **not** 100% feature parity. Twelve lab layers have oracles. Context menus, some contrib commands, view-zones, and GPU rendering still drift. **String `+=` in large Lil compiles is not JS-identical** — the port uses `emptyBuf()` / `concat2()`. The TypeScript language service is the official Microsoft worker.
 
-**Site:** [yeargun.github.io/monacolil](https://yeargun.github.io/monacolil/) — every submodule folder links to its `.lil` tree, and every monaco file has a JS → Lil conversion row.
+**Site:** [yeargun.github.io/monacolil](https://yeargun.github.io/monacolil/) — verified layers, every submodule folder, and every monaco file’s JS → Lil conversion.
 
 ```sh
 npm install @itslil/monaco-editor
 ```
 
-```html
-<link rel="stylesheet" href="./node_modules/@itslil/monaco-editor/dist/monaco.css" />
-<div id="editor" style="height: 480px"></div>
-<script type="module">
-  import monaco, { ready } from "@itslil/monaco-editor"
+ESM, CJS, and UMD all expose the monaco namespace. `import * as monaco` works.
 
-  await ready
+```js
+import * as monaco from "@itslil/monaco-editor"
+import "@itslil/monaco-editor/monaco.css"
+
+await monaco.ready
+monaco.editor.create(document.getElementById("editor"), {
+  value: "export function hello(name: string) {\n  return name\n}\n",
+  language: "typescript",
+  theme: "vs-dark",
+})
+```
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/@itslil/monaco-editor/dist/monaco.css" />
+<script src="https://unpkg.com/@itslil/monaco-editor/dist/monaco.umd.js"></script>
+<script>
   monaco.editor.create(document.getElementById("editor"), {
-    value: "export function hello(name: string) {\n  return name\n}\n",
-    language: "typescript",
-    theme: "vs-dark",
+    value: "console.log(1)\n",
+    language: "javascript",
   })
 </script>
 ```
 
-`MonacoEnvironment.getWorker` is installed on import. TypeScript and JavaScript use the real Microsoft `ts.worker` (`typescriptServices.js`). Solid TSX is accepted by that same worker (`jsx: Preserve`, `solid-js` extra lib). JSON / CSS / HTML hosts are LilScript.
+`MonacoEnvironment.getWorker` is installed on import. Workers resolve from `import.meta.url`, or from the UMD script `src`, or from `configureWorkers(baseHref)` / `configureWorkers(getWorker)`. Vite and webpack should pass a `getWorker` that loads `@itslil/monaco-editor/workers/*.js`. TypeScript and JavaScript use the real Microsoft `ts.worker`. Solid TSX is accepted by that same worker. JSON / CSS / HTML hosts are LilScript.
 
 Alias the import if you already write `from "monaco-editor"`:
 
@@ -85,15 +95,42 @@ Same three JS minifiers. Lil uses the same public-method keepers as the catalog.
 
 Both the Lil page and this package load the official Microsoft `ts.worker` from monaco-editor 0.56. Diagnostics, complete, hover, and Solid TSX go through `typescriptServices.js`. LilScript did not rewrite `tsc`.
 
-## Compatibility
+## Verified behavior
 
-- `monaco.editor.create` / `createDiffEditor` / `createModel`
-- Themes, find, fold, comments, markers, some language providers
-- Official TypeScript worker for `typescript` and `javascript`
-- **Not** a VS Code workbench, TextMate, GPU view-zones, or a complete contrib menu
-- Types in this package describe the ported surface, not the full official `monaco.d.ts`
+Lab: `node monaco-layers/verify-lil.mjs` — 12 layers vs monaco-editor-core 0.56.0.
+
+| Layer | Oracle |
+| --- | --- |
+| base-lifecycle | DisposableStore, Emitter, URI vs upstream JS |
+| core-types | Position, Range, Selection vs upstream JS |
+| piece-tree | 400 random inserts/deletes, seed 42 |
+| text-model | value, edits, undo/redo, decorations, find |
+| view-render | jsdom line count, scroll, visible range, theme |
+| input-commands | type, undo, comment, find, fold |
+| standalone-api | create, type, undo, comment, find, suggest, fold, diff |
+| monarch-popular | popular language lexers |
+| popular-contrib | find, hover, suggest, snippets, comments, goto |
+| remaining-contrib | remaining contrib adapters |
+| remaining-monarch | 75 language ids |
+| json-css-html-ls | JSON/CSS/HTML hosts; tsc is Microsoft’s worker |
+
+Published pack: `node --test test/compat.test.mjs` re-runs model / editor / ESM-CJS-UMD checks on `dist/`.
+
+## Not the same as JS
+
+- **`string +=`**: Lil documents `+=`. In large monaco compiles, SSA coalescing can alias `this`/params and break string accumulation. The port uses `emptyBuf()` / `concat2()` instead of `""` + `+=`. Numeric `+=` in the JS host is ordinary JavaScript.
+- Piece-tree `rbDelete`, `nodeAt`, offsets, decoration ids, and Myers diff run in `js-host.ts` so those paths do not depend on that lowering.
+- Lil viewport + textarea + minimap canvas. Not monaco `editor/browser/view.js`, view-zones, or GPU rendering.
+- Context menus and several contrib commands still differ.
+- Types describe the ported surface, not the full official `monaco.d.ts`.
+
+`dist/monaco.css` is official monaco-editor `editor.main.css` (98 modules, including the Codicon font) plus the generated `vs` / `vs-dark` / `hc-black` / `hc-light` `--vscode-*` variables and token colors, plus a small Lil extras sheet for the paint-path `mtk-keyword` classes. The old 2KB file was a stub, not a compiler win.
 
 Zero runtime dependencies. The Microsoft worker is shipped in `dist/workers/ts.worker.js`.
+
+```sh
+npm test
+```
 
 ## Rebuild
 
@@ -102,6 +139,7 @@ Published JavaScript in `dist/` is what npm installs. Rebuilding from `src/**/*.
 ```sh
 npm install
 npm run build
+npm test
 npm run check:site
 npm run check:pack
 ```

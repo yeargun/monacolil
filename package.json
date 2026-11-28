@@ -1,7 +1,7 @@
 {
   "name": "@itslil/monaco-editor",
   "version": "0.56.0",
-  "description": "monaco-editor 0.56.0 reimplemented in LilScript. Independent editor runtime plus the official Microsoft TypeScript worker. Not 100% feature parity.",
+  "description": "monaco-editor 0.56.0 reimplemented in LilScript. ESM/CJS/UMD editor runtime plus the official Microsoft TypeScript worker. Not 100% feature parity.",
   "keywords": [
     "monaco",
     "monaco-editor",
@@ -24,8 +24,8 @@
   "main": "./dist/monaco.cjs",
   "module": "./dist/monaco.esm.js",
   "types": "./types/monaco.d.ts",
-  "unpkg": "./dist/monaco.esm.js",
-  "jsdelivr": "./dist/monaco.esm.js",
+  "unpkg": "./dist/monaco.umd.js",
+  "jsdelivr": "./dist/monaco.umd.js",
   "exports": {
     ".": {
       "types": "./types/monaco.d.ts",
@@ -34,12 +34,20 @@
       "default": "./dist/monaco.esm.js"
     },
     "./monaco.css": "./dist/monaco.css",
+    "./min/vs/editor/editor.main.css": "./dist/monaco.css",
+    "./min/vs/editor/editor.main": {
+      "types": "./types/monaco.d.ts",
+      "import": "./dist/monaco.esm.js",
+      "require": "./dist/monaco.cjs",
+      "default": "./dist/monaco.esm.js"
+    },
     "./workers/*": "./dist/workers/*",
     "./package.json": "./package.json"
   },
   "files": [
     "dist/monaco.esm.js",
     "dist/monaco.cjs",
+    "dist/monaco.umd.js",
     "dist/monaco.css",
     "dist/workers",
     "types/monaco.d.ts",
@@ -50,6 +58,7 @@
   "sideEffects": [
     "./dist/monaco.esm.js",
     "./dist/monaco.cjs",
+    "./dist/monaco.umd.js",
     "./dist/monaco.css"
   ],
   "engines": {
@@ -58,12 +67,14 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:site": "node scripts/write-results.mjs && node scripts/build-site.mjs",
+    "test": "node --test test/compat.test.mjs",
     "check:site": "npm run build:site && node --test test/site.test.mjs",
     "check:pack": "node scripts/check-pack.mjs",
-    "prepublishOnly": "npm run check:pack && npm run check:site"
+    "prepublishOnly": "npm test && npm run check:pack && npm run check:site"
   },
   "devDependencies": {
     "esbuild": "^0.25.8",
+    "jsdom": "^26.1.0",
     "monaco-editor": "0.56.0"
   }
 }

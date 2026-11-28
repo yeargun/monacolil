@@ -267,7 +267,9 @@ const results = {
   pairs,
   production: {
     jsMinifier: "vite/oxc",
-    note: "Diagnostic only. JS ide.js is Vite 8 Oxc minify of monaco-editor ESM; esbuild and Terser lanes are also scored. Ratio is Lil Brotli / JS Brotli.",
+    cssNote: lab.protocol?.productionCss ?? "old 2KB lil-editor.css was a stub",
+    note: lab.protocol?.productionCss
+      ?? "Diagnostic only. Editor CSS is official monaco editor.main.css plus generated theme variables, not a 2KB stub.",
     js: {
       ide: production.js.ide,
       workers: production.js.workers,
@@ -302,6 +304,52 @@ const results = {
       blurb: "monaco-editor workbench. Catalog JS is Vite 8 / Oxc.",
     },
   ],
+  verified: {
+    lab: "node monaco-layers/verify-lil.mjs",
+    pack: "node --test test/compat.test.mjs",
+    note: "Twelve lab layers vs monaco-editor-core 0.56.0. The published package re-runs model, editor, and pack-shape checks against dist/.",
+    layers: [
+      { id: "base-lifecycle", check: "DisposableStore, Emitter, URI vs upstream JS" },
+      { id: "core-types", check: "Position, Range, Selection vs upstream JS" },
+      { id: "piece-tree", check: "400 random inserts/deletes, seed 42, vs monaco-editor-core" },
+      { id: "text-model", check: "value, edits, undo/redo, decorations, find" },
+      { id: "view-render", check: "jsdom line count, scroll, visible range, theme" },
+      { id: "input-commands", check: "type, undo, comment, find, fold" },
+      { id: "standalone-api", check: "create, type, undo, comment, find, suggest, fold, diff" },
+      { id: "monarch-popular", check: "popular language lexers" },
+      { id: "popular-contrib", check: "find, hover, suggest, snippets, comments, goto" },
+      { id: "remaining-contrib", check: "remaining contrib adapters" },
+      { id: "remaining-monarch", check: "75 language ids" },
+      { id: "json-css-html-ls", check: "JSON/CSS/HTML hosts; tsc is still Microsoft’s worker" },
+    ],
+    drifts: [
+      {
+        id: "plus-equals",
+        title: "string +=",
+        body: "Lil documents +=. In large monaco compiles, SSA coalescing can alias this/params and break string accumulation. The port builds strings with emptyBuf() / concat2() instead of \"\" + +=. Numeric += in the JS host is ordinary JavaScript.",
+      },
+      {
+        id: "ssa",
+        title: "SSA lowering",
+        body: "Piece-tree rbDelete, nodeAt, offsets, decoration ids, and Myers diff run in js-host.ts so those paths do not depend on the broken lowering.",
+      },
+      {
+        id: "view",
+        title: "view / GPU",
+        body: "Lil viewport + textarea + minimap canvas. Not monaco editor/browser/view.js, view-zones, or GPU rendering.",
+      },
+      {
+        id: "menus",
+        title: "contrib menus",
+        body: "Context menus and several contrib commands still differ. Types describe the ported surface, not the full official monaco.d.ts.",
+      },
+      {
+        id: "css",
+        title: "editor CSS",
+        body: "The old 2KB sheet was a stub. monaco.css is official editor.main.css plus the generated vs/vs-dark/hc --vscode-* theme sheet monaco injects at runtime, plus extras for the Lil paint-path token classes. Fair Brotli is about 1.00×. Runtime create() still uses EditorView + hostPaintEditor, not the GPU view-parts catalog.",
+      },
+    ],
+  },
 }
 
 writeFileSync(resolve(root, "site", "results.json"), `${JSON.stringify(results, null, 2)}\n`)

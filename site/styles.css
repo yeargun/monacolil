@@ -133,6 +133,41 @@ tbody td:last-child strong { color: #9cdcfe; }
 .method-note strong { color: white; }
 .method-note a { color: #9cdcfe; font: 500 11px "DM Mono", monospace; white-space: nowrap; }
 .perf-note { margin-top: 22px; color: var(--muted); font: 500 12px/1.6 "DM Mono", monospace; }
+.drift-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 28px;
+}
+.drift-card {
+  border: 1px solid var(--ink);
+  background: #fff;
+  padding: 18px 16px;
+}
+.drift-card strong {
+  display: block;
+  margin-bottom: 8px;
+  font: 700 13px "DM Mono", monospace;
+}
+.drift-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.pack-snippet {
+  margin: 0;
+  padding: 22px 24px;
+  background: var(--ink);
+  color: #9cdcfe;
+  border-radius: 12px;
+  overflow-x: auto;
+  box-shadow: 8px 8px 0 var(--purple);
+}
+.pack-snippet code {
+  font: 500 13px/1.65 "DM Mono", monospace;
+  white-space: pre;
+}
 
 .conversion { padding-block: 88px 40px; }
 .convert-bar {
@@ -206,7 +241,7 @@ footer.shell { display: flex; justify-content: space-between; gap: 20px; padding
   .hero { grid-template-columns: 1fr; gap: 60px; }
   .scoreboard { width: min(620px, calc(100% - 16px)); }
   .section-heading { grid-template-columns: 1fr; align-items: start; }
-  .demo-grid { grid-template-columns: 1fr; }
+  .demo-grid, .drift-grid { grid-template-columns: 1fr; }
   .perf-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

@@ -46,6 +46,14 @@ function resolveMonacoRegister() {
   throw new Error("monaco-editor TypeScript register.js not found. Run npm install.")
 }
 
+{
+  const cssBuild = spawnSync(process.execPath, [resolve(root, "scripts", "build-css.mjs")], {
+    cwd: root,
+    stdio: "inherit",
+  })
+  if (cssBuild.status !== 0) process.exit(cssBuild.status ?? 1)
+}
+
 if (process.argv.includes("--compile")) {
   const compiler = compilerPath()
   if (!compiler) {
@@ -111,10 +119,21 @@ await esbuild({
   format: "cjs",
 })
 
+await esbuild({
+  ...common,
+  entryPoints: [resolve(root, "scripts", "umd-entry.js")],
+  outfile: resolve(dist, "monaco.umd.js"),
+  format: "iife",
+  globalName: "monaco",
+})
+
 const raw = readFileSync(resolve(dist, "monaco.esm.js"), "utf8")
 if (!raw.includes("bootMonaco") && !raw.includes("createMonaco")) {
   throw new Error("library bundle is missing the monaco boot export")
 }
+if (!raw.includes("export{") || !/\beditor\b/.test(raw) || !/\blanguages\b/.test(raw)) {
+  throw new Error("ESM bundle must keep named monaco namespace exports")
+}
 
-console.log("wrote dist/monaco.esm.js and dist/monaco.cjs")
+console.log("wrote dist/monaco.esm.js, dist/monaco.cjs, and dist/monaco.umd.js")
 void require

@@ -17,12 +17,13 @@
         <span>itslil/monaco-editor</span>
       </a>
       <nav aria-label="Main navigation">
+        <a href="#verified">verified</a>
         <a href="#submodules">submodules</a>
         <a href="#conversion">conversions</a>
         <a href="#minifiers">minifiers</a>
         <a href="#modules">modules</a>
         <a href="#lab">editors</a>
-        <a href="#diagnostic">diagnostic</a>
+        <a href="#diagnostic">css / ide</a>
         <a href="https://github.com/yeargun/monacolil">GitHub ↗</a>
       </nav>
     </header>
@@ -32,14 +33,14 @@
         <div class="hero-copy">
           <p class="eyebrow"><span class="live-dot"></span> monaco-editor 0.56.0 · LilScript port · not 100% feature parity</p>
           <h1>Monaco,<br /><em>by submodule.</em></h1>
-          <p class="lede">An independent LilScript editor that implements a large slice of <code>monaco-editor@0.56.0</code>. It is <strong>not</strong> 100% feature parity. Size rows are a <strong>library</strong> comparison: JS keeps ESM exports, Lil keepers call public class methods so <code>export class</code> does not DCE to nothing. Headline JS is <strong>Vite 8 / Oxc</strong>. <strong>esbuild</strong> and <strong>Terser</strong> are scored on the same sources. CSS-only monaco files are excluded. Ratio is LilScript Brotli-11 / JS Brotli-11.</p>
+          <p class="lede">An independent LilScript editor that implements a large slice of <code>monaco-editor@0.56.0</code>. It is <strong>not</strong> 100% feature parity. Twelve lab layers are oracle-tested, and the npm pack is ESM / CJS / UMD so <code>import * as monaco</code> works. Some Lil lowering is not JS-identical — <code>+=</code> on strings in large compiles is one. Size rows are a <strong>library</strong> comparison. Headline JS is <strong>Vite 8 / Oxc</strong>. Ratio is LilScript Brotli-11 / JS Brotli-11.</p>
           <div class="install-row">
             <code>npm install @itslil/monaco-editor</code>
             <button class="copy" data-copy="npm install @itslil/monaco-editor" type="button">copy</button>
           </div>
           <div class="hero-actions">
-            <a class="button primary" href="#conversion">992 .lil conversions</a>
-            <a class="button secondary" href="https://www.npmjs.com/package/@itslil/monaco-editor">npm ↗</a>
+            <a class="button primary" href="#verified">12 verified layers</a>
+            <a class="button secondary" href="#pack">import * as monaco</a>
           </div>
         </div>
 
@@ -60,7 +61,47 @@
       </section>
 
       <section class="ticker" aria-label="Ported surfaces">
-        <div>piece tree <span>✦</span> text model <span>✦</span> monarch <span>✦</span> find <span>✦</span> fold <span>✦</span> hover <span>✦</span> suggest <span>✦</span> markers <span>✦</span> official ts.worker <span>✦</span> solid tsx <span>✦</span> not full parity</div>
+        <div>12 verified layers <span>✦</span> piece tree 400 edits <span>✦</span> text model <span>✦</span> ESM CJS UMD <span>✦</span> import * as monaco <span>✦</span> string += is not trusted <span>✦</span> official ts.worker <span>✦</span> not full parity</div>
+      </section>
+
+      <section class="apps shell" id="verified">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Oracles, not vibes</p>
+            <h2>Twelve layers<br />are tested.</h2>
+          </div>
+          <p>The lab runs <code>node monaco-layers/verify-lil.mjs</code> against monaco-editor-core 0.56.0. Piece-tree is 400 random edits with seed 42. The published package repeats model / editor / pack-shape checks on <code>dist/</code> with <code>node --test test/compat.test.mjs</code>. That is not the whole monaco surface, and some compiled Lil is not the same as JS.</p>
+        </div>
+        <div class="table-wrap light">
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Oracle</th>
+              </tr>
+            </thead>
+            <tbody id="verified-body"></tbody>
+          </table>
+        </div>
+        <div class="drift-grid" id="drift-grid"></div>
+      </section>
+
+      <section class="apps shell" id="pack">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Any JS consumer</p>
+            <h2>Import it<br />like monaco.</h2>
+          </div>
+          <p>Named exports are <code>editor</code>, <code>languages</code>, <code>Uri</code>, <code>MarkerSeverity</code>. Default export is the same object. CJS <code>require</code> and a UMD script tag both set <code>monaco.editor.create</code>. Workers resolve from <code>import.meta.url</code>, or from the script <code>src</code>, or from <code>configureWorkers</code>.</p>
+        </div>
+        <pre class="pack-snippet"><code>import * as monaco from "@itslil/monaco-editor"
+import "@itslil/monaco-editor/monaco.css"
+
+await monaco.ready
+monaco.editor.create(document.getElementById("editor"), {
+  value: "export function hello() {}\n",
+  language: "typescript",
+})</code></pre>
       </section>
 
       <section class="performance shell" id="submodules">
@@ -207,7 +248,7 @@
               <p class="eyebrow">Diagnostic · do not headline</p>
               <h2>Whole IDE<br />bytes.</h2>
             </div>
-            <p>Production <code>ide.js</code> plus workers. The JS workbench is scored with <strong>Vite 8 / Oxc</strong>, <strong>esbuild</strong>, and <strong>Terser</strong>. Lil language hosts are compiled LilScript; TypeScript is the same Microsoft <code>ts.worker</code> on both pages. Ratio is Lil Brotli / that JS lane.</p>
+            <p>Production <code>ide.js</code> plus workers. The JS workbench is scored with <strong>Vite 8 / Oxc</strong>, <strong>esbuild</strong>, and <strong>Terser</strong>. Lil language hosts are compiled LilScript; TypeScript is the same Microsoft <code>ts.worker</code> on both pages. Editor CSS is official <code>editor.main.css</code> plus generated theme variables — the old 2KB sheet was a stub, not a compiler win. Ratio is Lil Brotli / that JS lane.</p>
           </div>
           <div class="total-bar" id="total-bar"></div>
           <div class="table-wrap">
@@ -226,7 +267,7 @@
             </table>
           </div>
           <div class="method-note">
-            <p><strong>Not 100% feature parity.</strong> The Lil editor is a LilScript runtime plus a monaco-editor-core catalog, not monaco-editor with a few files swapped. Official <code>tsc</code> is unchanged. Context-menu items and several contrib surfaces still differ. Submodule rows above are the size comparison: Vite 8 Oxc on JS, with esbuild and Terser beside it. Ratio is Lil / JS Brotli.</p>
+            <p><strong>Not 100% feature parity.</strong> Twelve layers have oracles. The npm pack is ESM / CJS / UMD. String <code>+=</code> in large Lil compiles is not trusted — the port uses <code>emptyBuf()</code> / <code>concat2()</code>. Editor CSS is the official monaco sheet plus generated <code>--vscode-*</code> themes; the previous 2KB file was a hand stub. Official <code>tsc</code> is unchanged. GPU view-zones still differ. The runtime still uses the Lil viewport + <code>hostPaintEditor</code> path. Ratio is Lil / JS Brotli.</p>
             <a href="https://github.com/yeargun/monacolil#why-the-headline-is-a-folder-not-the-whole-ide">README ↗</a>
           </div>
         </div>

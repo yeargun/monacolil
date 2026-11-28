@@ -13,8 +13,8 @@
   <body>
     <div id="editor"></div>
     <script type="module">
-      import monaco, { ready } from "../dist/monaco.esm.js"
-      await ready
+      import * as monaco from "../dist/monaco.esm.js"
+      await monaco.ready
       monaco.editor.create(document.getElementById("editor"), {
         language: "typescript",
         theme: "vs-dark",

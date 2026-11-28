@@ -9,7 +9,8 @@
     "productionLil": "lilscript compile of entry.lil runtime + 992 monaco-editor-core catalog modules (js-module keepers retain exported class methods), tree-shaken js-host once, workbench, esbuild minify, lilscript-codec",
     "moduleJs": "listed monaco-editor-core files only; other monaco imports external; Vite 8 Oxc / esbuild / Terser; headline Vite/Oxc; lilscript-codec",
     "moduleLil": "independently compiled catalog .lil with js-module keepers (exported class methods retained); js-host left external per file; lilscript-codec",
-    "moduleJsMinifiers": "vite/oxc, esbuild, terser; all three scored"
+    "moduleJsMinifiers": "vite/oxc, esbuild, terser; all three scored",
+    "productionCss": "JS is monaco-editor editor.main.css plus the StandaloneThemeService monaco-colors sheet (vs/vs-dark/hc). Lil is that same pair plus src/monaco.extras.css for paint-path mtk-* classes. The old 2KB lil-editor.css was a stub."
   },
   "codec": {
     "implementation": "lilscript-codec",
@@ -43,9 +44,9 @@
         "brotli": 1640341
       },
       "css": {
-        "raw": 350112,
-        "gzip": 117218,
-        "brotli": 99060
+        "raw": 516752,
+        "gzip": 137074,
+        "brotli": 114691
       }
     },
     "lil": {
@@ -60,9 +61,9 @@
         "brotli": 1897
       },
       "css": {
-        "raw": 1941,
-        "gzip": 749,
-        "brotli": 610
+        "raw": 518302,
+        "gzip": 137496,
+        "brotli": 115093
       }
     },
     "workers": {
@@ -160,9 +161,9 @@
       ]
     },
     "css": {
-      "raw": 350112,
-      "gzip": 117218,
-      "brotli": 99060
+      "raw": 516752,
+      "gzip": 137074,
+      "brotli": 114691
     },
     "jsMinifiers": {
       "esbuild": {

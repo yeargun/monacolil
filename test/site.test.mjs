@@ -16,6 +16,7 @@ describe("github pages artifact", () => {
       "results.json",
       ".nojekyll",
       "demos/lil/index.html",
+      "demos/monaco.css",
       "demos/js/index.html",
       "demos/lil/ide.js",
       "demos/js/ide.js",
@@ -37,9 +38,18 @@ describe("github pages artifact", () => {
     assert.match(html, /keepers/)
     assert.match(html, /Lil \/ JS/)
     assert.match(html, /#conversion/)
+    assert.match(html, /Twelve layers/)
+    assert.match(html, /string \+=/)
+    assert.match(html, /import \* as monaco/)
+    assert.match(html, /editor\.main\.css/)
+    assert.match(html, /2KB sheet was a stub/)
+    assert.match(results, /"id": "piece-tree"/)
+    assert.match(results, /emptyBuf\(\) \/ concat2\(\)/)
+    assert.match(results, /old 2KB lil-editor.css was a stub/)
     assert.match(results, /github\.com\/yeargun\/monacolil\/blob\/main\/src\//)
     assert.match(results, /vs\/base\/browser\/ui\/list\/rowCache\.lil/)
     const parsed = JSON.parse(results)
+    assert.equal(parsed.verified.layers.length, 12)
     assert.ok(parsed.conversions.length > 900)
     assert.ok(parsed.folders.every((row) => typeof row.lilHref === "string"))
     assert.doesNotMatch(html, /suspicious/i)

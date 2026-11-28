@@ -1,3 +1,5 @@
+export as namespace monaco
+
 export interface IPosition {
   lineNumber: number
   column: number
@@ -18,6 +20,7 @@ export interface IStandaloneEditorConstructionOptions {
   fontSize?: number
   lineNumbers?: "on" | "off" | "relative"
   minimap?: { enabled?: boolean }
+  model?: ITextModel | null
   [key: string]: unknown
 }
 
@@ -26,12 +29,29 @@ export interface ITextModel {
   setValue(value: string): void
   getLineCount(): number
   getLineContent(lineNumber: number): string
+  getLineLength(lineNumber: number): number
   getOffsetAt(position: IPosition): number
   getPositionAt(offset: number): IPosition
   getLanguageId(): string
   getVersionId(): number
-  uri: { toString(): string; path?: string }
+  getValueInRange(range: IRange): string
+  getLinesContent(): string[]
+  getValueLength(): number
+  getFullModelRange(): IRange
+  getEOL(): string
+  applyEdits(edits: Array<{ range: IRange; text: string }>): unknown
+  findMatches(
+    searchString: string,
+    searchOnlyEditableRange?: unknown,
+    isRegex?: boolean,
+    matchCase?: boolean,
+    wordSeparators?: string | null,
+    captureMatches?: boolean,
+    limitResultCount?: number,
+  ): unknown[]
+  uri: { toString(): string; path?: string; scheme?: string }
   dispose(): void
+  onDidChangeContent(listener: () => void): { dispose(): void }
 }
 
 export interface IStandaloneCodeEditor {
@@ -47,6 +67,9 @@ export interface IStandaloneCodeEditor {
   layout(dimension?: { width: number; height: number }): void
   trigger(source: string, handlerId: string, payload?: unknown): void
   dispose(): void
+  executeEdits(source: string, edits: Array<{ range: IRange; text: string }>): boolean
+  updateOptions(options: IStandaloneEditorConstructionOptions): void
+  getDomNode(): HTMLElement | null
   onDidChangeModelContent(listener: () => void): { dispose(): void }
   onDidChangeCursorPosition(listener: () => void): { dispose(): void }
 }
@@ -63,6 +86,7 @@ export const editor: {
   createDiffEditor(domElement: HTMLElement, options?: IStandaloneEditorConstructionOptions): IStandaloneDiffEditor
   createModel(value: string, language?: string, uri?: unknown): ITextModel
   getModels(): ITextModel[]
+  getModel(uri: unknown): ITextModel | undefined
   getEditors(): IStandaloneCodeEditor[]
   setTheme(themeName: string): void
   defineTheme(themeName: string, themeData: unknown): void
@@ -73,14 +97,16 @@ export const editor: {
 
 export const languages: {
   register(language: { id: string }): void
+  getLanguages(): Array<{ id: string }>
+  onLanguage(languageId: string, callback: () => void): { dispose(): void }
   registerCompletionItemProvider(selector: string, provider: unknown): { dispose(): void }
   registerHoverProvider(selector: string, provider: unknown): { dispose(): void }
   typescript?: unknown
 }
 
 export const Uri: {
-  parse(value: string): { toString(): string; path?: string }
-  file(path: string): { toString(): string; path?: string }
+  parse(value: string): { toString(): string; path?: string; scheme?: string }
+  file(path: string): { toString(): string; path?: string; scheme?: string }
 }
 
 export const MarkerSeverity: {
@@ -90,9 +116,21 @@ export const MarkerSeverity: {
   Error: number
 }
 
+export const KeyMod: {
+  CtrlCmd: number
+  Shift: number
+  Alt: number
+  WinCtrl: number
+}
+
+export const CompletionItemKind: {
+  Method: number
+  [key: string]: number
+}
+
 export function bootMonaco(): typeof monaco
 export function createMonaco(): typeof monaco
-export function configureWorkers(baseHref?: string): void
+export function configureWorkers(baseHrefOrGetWorker?: string | ((id: string, label: string) => Worker)): void
 export function attachTypescript(instance: typeof monaco): Promise<unknown>
 export const ready: Promise<unknown>
 
@@ -101,6 +139,10 @@ declare const monaco: {
   languages: typeof languages
   Uri: typeof Uri
   MarkerSeverity: typeof MarkerSeverity
+  KeyMod: typeof KeyMod
+  CompletionItemKind: typeof CompletionItemKind
+  configureWorkers: typeof configureWorkers
+  ready: Promise<unknown>
 }
 
 export default monaco

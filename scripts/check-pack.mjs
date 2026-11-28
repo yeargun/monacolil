@@ -8,6 +8,7 @@ const result = JSON.parse(json)[0]
 const required = new Set([
   "dist/monaco.esm.js",
   "dist/monaco.cjs",
+  "dist/monaco.umd.js",
   "dist/monaco.css",
   "dist/workers/ts.worker.js",
   "dist/workers/editor.worker.js",
