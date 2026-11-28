@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>script tag · @itslil/monaco-editor</title>
+    <link rel="stylesheet" href="../dist/monaco.css" />
+    <style>
+      html, body { height: 100%; margin: 0; background: #1e1e1e; }
+      #editor { height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="editor"></div>
+    <script src="../dist/monaco.umd.js"></script>
+    <script>
+      monaco.editor.create(document.getElementById("editor"), {
+        value: "export function hello(name) {\n  return name\n}\n",
+        language: "javascript",
+        theme: "vs-dark",
+      })
+    </script>
+  </body>
+</html>

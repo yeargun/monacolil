@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>import * · @itslil/monaco-editor</title>
+    <link rel="stylesheet" href="../dist/monaco.css" />
+    <style>
+      html, body { height: 100%; margin: 0; background: #1e1e1e; }
+      #editor { height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="editor"></div>
+    <script type="module">
+      import * as monaco from "../dist/monaco.esm.js"
+
+      await monaco.ready
+      monaco.editor.create(document.getElementById("editor"), {
+        value: "export function hello(name: string) {\n  return name\n}\n",
+        language: "typescript",
+        theme: "vs-dark",
+      })
+    </script>
+  </body>
+</html>
